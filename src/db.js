@@ -1,6 +1,18 @@
 import Dexie from 'dexie';
 
-export const db = new Dexie('sitani');
+// Tiap akun punya database sendiri di HP. Akun pertama mewarisi data lama ('sitani').
+export const bacaId = () => {
+  try {
+    const isi = localStorage.getItem('sitani-token').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(atob(isi)).id;
+  } catch {
+    return null;
+  }
+};
+export const idAwal = bacaId();
+if (idAwal && !localStorage.getItem('sitani-pemilik-lama')) localStorage.setItem('sitani-pemilik-lama', idAwal);
+export const NAMA_DB = idAwal && localStorage.getItem('sitani-pemilik-lama') !== idAwal ? `sitani-${idAwal}` : 'sitani';
+export const db = new Dexie(NAMA_DB);
 
 // Hanya ID dan kolom pencarian yang ditulis; isian lain tetap tersimpan.
 db.version(1).stores({

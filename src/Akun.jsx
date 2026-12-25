@@ -50,7 +50,7 @@ function Isian({ jenis }) {
         const h = await api('masuk', { noHp: f.noHp, sandi: f.sandi });
         simpanProfil(profilDari(h.pengguna));
         aturSesi(true, h.token);
-        return ke('/beranda');
+        return window.location.replace('/beranda'); // muat ulang agar database akun ini yang dibuka
       }
       if (jenis === 'daftar') {
         const h = await api('daftar', { nama: f.nama, noHp: f.noHp, sandi: f.sandi });
