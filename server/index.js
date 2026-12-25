@@ -16,7 +16,9 @@ db.on('error', (e) => console.error('Koneksi database:', e.message))
 const app = express()
 app.set('trust proxy', 1) // Render memakai proxy
 app.use(cors({ origin: ASAL_FRONTEND.split(',') }))
-app.use(express.json({ limit: '10kb' }))
+// Cadangan data lebih besar, jadi dibaca sendiri setelah pengguna terbukti sudah masuk
+const jsonKecil = express.json({ limit: '10kb' })
+app.use((req, res, next) => (req.path.startsWith('/api/cadangan') ? next() : jsonKecil(req, res, next)))
 
 // Batasi percobaan agar kata sandi dan kode tidak bisa ditebak terus-menerus
 const batas = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, message: { pesan: 'Terlalu banyak percobaan. Coba lagi 15 menit lagi.' } })
@@ -135,6 +137,21 @@ app.post('/api/kode-baru', batas, wajibMasuk, async (req, res) => {
   const kode = buatKode()
   await db.query('update users set hash_kode_pemulihan=$1 where id=$2', [await bcrypt.hash(rapikanKode(kode), 10), req.u.id])
   res.json({ kodePemulihan: kode })
+})
+
+app.post('/api/cadangan', wajibMasuk, express.json({ limit: '2mb' }), async (req, res) => {
+  const isi = req.body?.isi
+  if (!Array.isArray(isi?.lahan)) return gagal(res, 400, 'Data cadangan tidak sah.')
+  const { rows } = await db.query(
+    'insert into cadangan (user_id, isi) values ($1, $2) on conflict (user_id) do update set isi = excluded.isi, diubah_pada = now() returning diubah_pada',
+    [req.u.id, JSON.stringify(isi)],
+  )
+  res.json({ diubahPada: rows[0].diubah_pada })
+})
+
+app.post('/api/cadangan/ambil', wajibMasuk, async (req, res) => {
+  const { rows } = await db.query('select isi, diubah_pada from cadangan where user_id = $1', [req.u.id])
+  res.json({ isi: rows[0]?.isi ?? null, diubahPada: rows[0]?.diubah_pada ?? null })
 })
 
 app.use((err, req, res, next) => {
