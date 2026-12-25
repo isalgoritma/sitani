@@ -85,6 +85,58 @@ app.post('/api/lupa-sandi', batas, async (req, res) => {
   res.json({ kodePemulihan: kodeBaru })
 })
 
+// Rute di bawah ini hanya untuk pengguna yang sudah masuk
+async function wajibMasuk(req, res, next) {
+  let id
+  try {
+    id = jwt.verify(req.get('authorization')?.slice(7) ?? '', JWT_SECRET).id
+  } catch {
+    return gagal(res, 401, 'Sesi habis. Silakan masuk lagi.')
+  }
+  req.u = (await db.query('select * from users where id = $1', [id])).rows[0]
+  if (!req.u) return gagal(res, 401, 'Sesi habis. Silakan masuk lagi.')
+  next()
+}
+const cekSandi = async (req, res, sandi) => {
+  if (await bcrypt.compare(String(sandi ?? ''), req.u.hash_sandi)) return true
+  gagal(res, 403, 'Kata sandi salah. Coba lagi.')
+  return false
+}
+
+app.post('/api/profil', wajibMasuk, async (req, res) => {
+  const nama = teks(req.body?.nama)
+  if (!nama) return gagal(res, 400, 'Nama wajib diisi.')
+  const { rows } = await db.query('update users set nama=$1, nama_usaha_tani=$2 where id=$3 returning *', [nama, teks(req.body?.usaha), req.u.id])
+  res.json({ pengguna: sesi(rows[0]).pengguna })
+})
+
+app.post('/api/ubah-nomor', batas, wajibMasuk, async (req, res) => {
+  const noHp = rapikanHp(req.body?.noHp)
+  if (!hpSah(noHp)) return gagal(res, 400, 'Nomor HP tidak sah.')
+  if (!(await cekSandi(req, res, req.body?.sandi))) return
+  try {
+    const { rows } = await db.query('update users set no_hp=$1 where id=$2 returning *', [noHp, req.u.id])
+    res.json({ pengguna: sesi(rows[0]).pengguna })
+  } catch (e) {
+    if (e.code === '23505') return gagal(res, 409, 'Nomor sudah dipakai. Gunakan nomor lain.')
+    throw e
+  }
+})
+
+app.post('/api/ganti-sandi', batas, wajibMasuk, async (req, res) => {
+  if (!sandiSah(req.body?.sandi)) return gagal(res, 400, 'Kata sandi minimal 8 karakter.')
+  if (!(await cekSandi(req, res, req.body?.sandiLama))) return
+  await db.query('update users set hash_sandi=$1 where id=$2', [await bcrypt.hash(req.body.sandi, 10), req.u.id])
+  res.json({ ok: true })
+})
+
+app.post('/api/kode-baru', batas, wajibMasuk, async (req, res) => {
+  if (!(await cekSandi(req, res, req.body?.sandi))) return
+  const kode = buatKode()
+  await db.query('update users set hash_kode_pemulihan=$1 where id=$2', [await bcrypt.hash(rapikanKode(kode), 10), req.u.id])
+  res.json({ kodePemulihan: kode })
+})
+
 app.use((err, req, res, next) => {
   console.error(err.message)
   gagal(res, err.status || 500, err.status ? 'Data yang dikirim tidak sah.' : 'Server bermasalah. Coba lagi.')

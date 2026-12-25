@@ -1,8 +1,9 @@
 import Panah from './Panah';
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { api } from './api';
 import Kembali from './Kembali';
-import { ambilProfil, simpanProfil, kodeBaru, useOnline, aturSesi } from './profil';
+import { ambilProfil, simpanProfil, useOnline, aturSesi } from './profil';
 
 const HP = { k: 'noHp', l: 'Nomor HP', t: 'tel' };
 const sandi = (k, l) => ({ k, l, t: 'password' });
@@ -17,37 +18,68 @@ const LAYAR = {
   'buat-kode': { judul: 'Buat kode pemulihan baru', ket: 'Kode lama berhenti berlaku begitu kode baru dibuat.', isi: [sandi('lama', 'Kata sandi')], tombol: 'Buat kode baru' },
 };
 
-// Mode demo: kata sandi tidak disimpan dan belum diperiksa. Itu tugas backend nanti.
-export function FormAkun({ jenis }) {
+// key membuat isian kosong lagi saat pindah layar akun
+export const FormAkun = ({ jenis }) => <Isian key={jenis} jenis={jenis} />;
+
+const profilDari = (u) => ({ nama: u.nama, noHp: u.noHp, usaha: u.namaUsahaTani || '' });
+
+function Isian({ jenis }) {
   const c = LAYAR[jenis];
   const navigate = useNavigate();
   const p = ambilProfil();
-  const rapi = (x = '') => x.replace(/\s/g, '');
+  const { state } = useLocation();
+  const [sibuk, setSibuk] = useState(false);
   const [f, setF] = useState(jenis === 'ubah-profil' ? { nama: p.nama, usaha: p.usaha } : {});
   const [galat, setGalat] = useState('');
   const [lihat, setLihat] = useState({});
   const ke = (alamat, state) => navigate(alamat, { replace: true, state });
 
-  function kirim(e) {
+  async function kirim(e) {
     e.preventDefault();
     if (c.isi.some((i) => i.k !== 'usaha' && !f[i.k]?.trim())) return setGalat('Semua kolom wajib diisi.');
     if (f.noHp && !/^08\d{8,11}$/.test(f.noHp.replace(/\s/g, ''))) return setGalat('Nomor HP diawali 08, 10 sampai 13 angka.');
     if (f.sandi && jenis !== 'masuk' && f.sandi.length < 8) return setGalat('Kata sandi minimal 8 karakter.');
     if ('ulang' in f && f.ulang !== f.sandi) return setGalat('Kata sandi tidak sama. Ketik ulang konfirmasi.');
-    if (jenis === 'lupa' && (rapi(f.noHp) !== rapi(p.noHp) || f.kode.trim().toUpperCase() !== p.kode)) return setGalat('Nomor HP atau kode pemulihan salah.');
+    if (jenis === 'lupa') return ke('/atur-sandi', { noHp: f.noHp, kode: f.kode });
+    if (jenis === 'atur-sandi' && !state?.kode) return ke('/lupa');
 
-    if (jenis === 'masuk') aturSesi(true);
-    if (jenis === 'daftar') aturSesi(false);
-    if (jenis === 'masuk') return ke('/beranda');
-    if (jenis === 'lupa') return ke('/atur-sandi');
-    if (jenis === 'daftar' || jenis === 'buat-kode' || jenis === 'atur-sandi') {
-      const kode = kodeBaru();
-      simpanProfil(jenis === 'daftar' ? { nama: f.nama, noHp: f.noHp, usaha: '', kode } : { kode });
-      return ke('/akun/kode', { lanjut: jenis === 'buat-kode' ? '/akun/profil' : '/masuk' });
+    setSibuk(true);
+    setGalat('');
+    try {
+      if (jenis === 'masuk') {
+        const h = await api('masuk', { noHp: f.noHp, sandi: f.sandi });
+        simpanProfil(profilDari(h.pengguna));
+        aturSesi(true, h.token);
+        return ke('/beranda');
+      }
+      if (jenis === 'daftar') {
+        const h = await api('daftar', { nama: f.nama, noHp: f.noHp, sandi: f.sandi });
+        aturSesi(false);
+        simpanProfil(profilDari(h.pengguna));
+        return ke('/akun/kode', { kode: h.kodePemulihan, lanjut: '/masuk' });
+      }
+      if (jenis === 'atur-sandi') {
+        const h = await api('lupa-sandi', { noHp: state.noHp, kode: state.kode, sandiBaru: f.sandi });
+        aturSesi(false);
+        return ke('/akun/kode', { kode: h.kodePemulihan, lanjut: '/masuk' });
+      }
+      if (jenis === 'buat-kode') {
+        const h = await api('kode-baru', { sandi: f.lama });
+        return ke('/akun/kode', { kode: h.kodePemulihan, lanjut: '/akun/profil' });
+      }
+      if (jenis === 'ubah-profil') simpanProfil(profilDari((await api('profil', { nama: f.nama, usaha: f.usaha })).pengguna));
+      if (jenis === 'ubah-nomor') simpanProfil(profilDari((await api('ubah-nomor', { sandi: f.lama, noHp: f.noHp })).pengguna));
+      if (jenis === 'ganti-sandi') await api('ganti-sandi', { sandiLama: f.lama, sandi: f.sandi });
+      ke('/akun/profil', { pesan: 'Berhasil disimpan' });
+    } catch (galatServer) {
+      if (galatServer.status === 401 && !['masuk', 'atur-sandi'].includes(jenis)) {
+        aturSesi(false);
+        return ke('/masuk');
+      }
+      setGalat(galatServer.message);
+    } finally {
+      setSibuk(false);
     }
-    if (jenis === 'ubah-profil') simpanProfil({ nama: f.nama, usaha: f.usaha });
-    if (jenis === 'ubah-nomor') simpanProfil({ noHp: f.noHp });
-    ke('/akun/profil', { pesan: 'Berhasil disimpan' });
   }
 
   return (
@@ -77,7 +109,8 @@ export function FormAkun({ jenis }) {
         ))}
         {galat && <p className="error">{galat}</p>}
         {jenis === 'masuk' && <p className="kanan"><Link to="/lupa" className="tautan">Lupa kata sandi?</Link></p>}
-        <button type="submit" className="tombol">{c.tombol}</button>
+        <button type="submit" className="tombol" disabled={sibuk}>{sibuk ? 'Menghubungkan ke server...' : c.tombol}</button>
+        {jenis === 'atur-sandi' && <p className="tengah-teks"><Link to="/lupa" replace className="tautan">Ubah nomor atau kode</Link></p>}
       </form>
       {jenis === 'masuk' && <p className="tengah-teks">Belum punya akun? <Link to="/daftar" className="tautan">Daftar</Link></p>}
       {jenis === 'daftar' && <p className="tengah-teks">Sudah punya akun? <Link to="/masuk" className="tautan">Masuk</Link></p>}
@@ -90,7 +123,8 @@ export function KodePemulihan() {
   const { state } = useLocation();
   const [sudah, setSudah] = useState(false);
   const [disalin, setDisalin] = useState(false);
-  const { kode } = ambilProfil();
+  const kode = state?.kode;
+  if (!kode) return <Navigate to="/beranda" replace />;
   return (
     <section>
       <h1 className="judul">Simpan kode pemulihan</h1>
