@@ -90,7 +90,7 @@ export default function Lahan() {
                   Ubah data lahan
                 </Link>
                 <Link to="/lainnya/sensor" className="tautan jarak-kiri">
-                  Lihat sensor (contoh)
+                  Sensor tanah
                 </Link>
                 {terakhir && (
                   <Link to={`/musim/${terakhir.id}/ringkasan`} className="tautan jarak-kiri">

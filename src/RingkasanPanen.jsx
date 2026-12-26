@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import Kembali, { useMundur } from './Kembali';
 import { useLiveQuery } from 'dexie-react-hooks';
+import Hero from './Hero';
 import { db } from './db';
 import { ringkasPanen } from './hitung';
 import { fmtRupiah, fmtKg, fmtTanggal, totalJenis, KATEGORI } from './util';
@@ -62,11 +63,7 @@ export default function RingkasanPanen() {
         <h1 className="judul">Ringkasan panen</h1>
       </div>
 
-      <div className="hero">
-        <div>Laba bersih</div>
-        <div className="hero-angka">{fmtRupiah(r.labaBersih)}</div>
-        <div className="hero-sub">{lahan.nama} · Panen {fmtTanggal(p.tanggal)}</div>
-      </div>
+      <Hero judul={lahan.nama} sub={`Dipanen ${fmtTanggal(p.tanggal)}`} kolom={[['Laba bersih', fmtRupiah(r.labaBersih)]]} />
 
       <div className="kartu">
         <div className="baris-data"><span>Nilai panen</span><strong className="hijau">{fmtRupiah(r.nilaiPanen)}</strong></div>

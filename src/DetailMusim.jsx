@@ -2,6 +2,7 @@ import Panah from './Panah';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import Kembali from './Kembali';
 import { useLiveQuery } from 'dexie-react-hooks';
+import Hero from './Hero';
 import { db } from './db';
 import { hitungHST, tambahHari } from './hitung';
 import { fmtTanggal, hariIniISO, namaTahap, namaTanamanLengkap } from './util';
@@ -103,23 +104,16 @@ export default function DetailMusim() {
     <section>
       {kepala}
 
-      <div className="hero">
-        <div className="hero-atas">
-          <h2>{lahan ? lahan.nama : 'Lahan'}</h2>
-          <strong>{panen ? 'Selesai' : tahap}</strong>
-        </div>
-        <div className="hero-sub">
-          {namaTanamanLengkap(tanaman, musim.varietas)} · Tanam {fmtTanggal(musim.tglTanam)}
-        </div>
-        <div className="hero-bawah">
-          <span className="hero-hst">{hst < 0 ? `${-hst} hari lagi` : `${hst} HST`}</span>
-          <span className="hero-panen">
-            {panen ? 'Dipanen' : 'Perkiraan panen'}
-            <br />
-            {panen ? fmtTanggal(panen.tanggal) : `${musim.hstPanen} HST · ${fmtTanggal(tambahHari(musim.tglTanam, musim.hstPanen))}`}
-          </span>
-        </div>
-      </div>
+      <Hero
+        judul={lahan ? lahan.nama : 'Lahan'}
+        sub={namaTanamanLengkap(tanaman, musim.varietas)}
+        tanda={panen ? 'Selesai' : tahap}
+        kolom={[
+          ['Umur tanaman', hst < 0 ? `${-hst} hari lagi` : `${hst} HST`],
+          [panen ? 'Dipanen' : 'Perkiraan panen', fmtTanggal(panen ? panen.tanggal : tambahHari(musim.tglTanam, musim.hstPanen))],
+          ['Tanggal tanam', fmtTanggal(musim.tglTanam)],
+        ]}
+      />
 
       <div className="tab-baris">
         <button

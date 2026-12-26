@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import Kembali from './Kembali';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ambilProfil, aturSesi } from './profil';
+import Hero from './Hero';
 import { db, DEMO } from './db';
 import { ringkasPanen } from './hitung';
 import { ambilMusim, fmtKg, fmtRupiah, fmtTanggal } from './util';
@@ -32,11 +33,7 @@ export default function Lainnya() {
   return (
     <section>
       <h1 className="judul">Lainnya</h1>
-      <Link to={DEMO ? '/beranda' : '/akun/profil'} className="hero hero-tautan">
-        <div className="hero-label">Profil</div>
-        <h2>{ambilProfil().nama}</h2>
-        <div className="hero-sub">Pemilik lahan · {ambilProfil().noHp}</div>
-      </Link>
+      <Hero ke={DEMO ? '/beranda' : '/akun/profil'} judul={ambilProfil().nama} sub="Pemilik lahan" kolom={[['Nomor HP', ambilProfil().noHp]]} />
       <p className="muted">Pengelolaan</p>
       <Baris ke="/lainnya/buruh" judul="Buruh" ket="Daftar dan pembagian hasil" ikon="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M2 21a7 7 0 0 1 14 0M16 3a4 4 0 0 1 0 8M22 21a7 7 0 0 0-5-6.7" />
       <Baris ke="/lainnya/template" judul="Template" ket="Jadwal tanaman berdasarkan HST" ikon="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" />
@@ -76,11 +73,12 @@ export function Buruh() {
       {!p && <p className="muted">Muncul setelah kamu mencatat panen.</p>}
       {p && (
         <>
-          <div className="hero">
-            <div className="hero-label">{p.skema} · panen {fmtTanggal(p.tanggal)}</div>
-            <div className="hero-angka">{bawon ? fmtKg(p.hasilKg / p.penyebut) : fmtRupiah(upah)}</div>
-            <div className="hero-sub">{bawon && `${fmtRupiah(upah)} · `}{n} buruh · {lahan(p)}</div>
-          </div>
+          <Hero
+            judul={lahan(p)}
+            sub={`${p.skema} · panen ${fmtTanggal(p.tanggal)}`}
+            tanda={`${n} buruh`}
+            kolom={bawon ? [['Bagian buruh', fmtKg(p.hasilKg / p.penyebut)], ['Setara uang', fmtRupiah(upah)]] : [['Total upah', fmtRupiah(upah)]]}
+          />
           <div className="antara">
             <h2 className="subjudul">Bagian tiap buruh</h2>
             {bawon && <span className="chip">1/{p.penyebut} hasil</span>}

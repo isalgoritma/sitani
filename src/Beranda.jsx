@@ -3,6 +3,7 @@ import Cuaca from './Cuaca';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ambilProfil, useOnline } from './profil';
+import Hero from './Hero';
 import { db } from './db';
 import { hitungHST, tambahHari } from './hitung';
 import { ambilMusim, fmtRupiah, fmtTanggal, hariIniISO, namaTahap, totalJenis } from './util';
@@ -46,8 +47,8 @@ export default function Beranda() {
       <Cuaca />
 
       <Link to="/lainnya/sensor" className="kartu kartu-tautan antara">
-        <div><strong>Sensor tanah<Panah /></strong><br /><span className="muted">Data contoh, alat belum tersambung</span></div>
-        <span className="chip kering">38% Kering</span>
+        <div><strong>Sensor tanah<Panah /></strong><br /><span className="muted">Kelembapan lahan</span></div>
+        <span className="chip netral">Belum terhubung</span>
       </Link>
 
       {!utama && (
@@ -59,22 +60,14 @@ export default function Beranda() {
 
       {utama && (
         <>
-          <Link to={`/musim/${utama.id}`} className="kartu kartu-tautan kartu-musim">
-            <div className="antara">
-              <div>
-                <h2 className="kartu-judul">{utama.namaLahan}</h2>
-                <span className="muted">{utama.namaTanaman}{luas(utama)}</span>
-              </div>
-              {hitungHST(utama.tglTanam) >= 0 && (
-                <span className="chip">{namaTahap(utama.tanamanId, hitungHST(utama.tglTanam), utama.hstPanen)}</span>
-              )}
-            </div>
-            <div className="kolom-musim">
-              <div><span className="muted">Umur tanaman</span><strong>{umur(utama)}</strong></div>
-              <div><span className="muted">Perkiraan panen</span><strong>{fmtTanggal(tambahHari(utama.tglTanam, utama.hstPanen))}</strong></div>
-            </div>
-            <div className="kaki-musim">Lihat detail<Panah /></div>
-          </Link>
+          <Hero
+            ke={`/musim/${utama.id}`}
+            judul={utama.namaLahan}
+            sub={`${utama.namaTanaman}${luas(utama)}`}
+            tanda={hitungHST(utama.tglTanam) >= 0 && namaTahap(utama.tanamanId, hitungHST(utama.tglTanam), utama.hstPanen)}
+            kolom={[['Umur tanaman', umur(utama)], ['Perkiraan panen', fmtTanggal(tambahHari(utama.tglTanam, utama.hstPanen))]]}
+            aksi="Lihat detail"
+          />
 
           <Link to={`/musim/${utama.id}`} className="kartu kartu-tautan antara">
             <div>

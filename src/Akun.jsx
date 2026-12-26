@@ -1,4 +1,5 @@
 import Panah from './Panah';
+import Hero from './Hero';
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api';
@@ -153,11 +154,7 @@ export function Profil() {
     <section>
       <div className="kepala"><Kembali ke="/lainnya" /><h1 className="judul">Profil</h1></div>
       {state?.pesan && <div className="kartu hijau">{state.pesan}</div>}
-      <div className="hero">
-        <div className="hero-label">Nama lengkap</div>
-        <h2>{p.nama}</h2>
-        <div className="hero-sub">{p.noHp} · {p.usaha || 'Nama usaha tani belum diisi'}</div>
-      </div>
+      <Hero judul={p.nama} sub={p.usaha || 'Nama usaha tani belum diisi'} kolom={[['Nomor HP', p.noHp]]} />
       {baris('/akun/ubah-profil', 'Ubah profil')}
       {baris('/akun/ubah-nomor', 'Ubah nomor HP', true)}
       {baris('/akun/ganti-sandi', <span>Ganti kata sandi<br /><span className="muted">Kalau masih ingat yang lama</span></span>, true)}

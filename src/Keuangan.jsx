@@ -1,6 +1,7 @@
 import Panah from './Panah';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
+import Hero from './Hero';
 import { db } from './db';
 import { ringkasPanen } from './hitung';
 import { ambilMusim, fmtRupiah, fmtTanggal, hariIniISO, totalJenis } from './util';
@@ -56,11 +57,7 @@ export default function Keuangan() {
         const tujuan = r ? `/musim/${m.id}/ringkasan` : `/musim/${m.id}?tab=biaya`;
         return (
           <div key={m.id}>
-            <Link to={tujuan} className="hero hero-tautan">
-              <div className="hero-sub">{r ? 'Laba bersih' : 'Biaya berjalan'}</div>
-              <div className="hero-angka">{fmtRupiah(r ? r.labaBersih : keluar)}</div>
-              <div className="hero-sub">{m.namaLahan} · {m.namaTanaman}</div>
-            </Link>
+            <Hero ke={tujuan} judul={m.namaLahan} sub={m.namaTanaman} kolom={[[r ? 'Laba bersih' : 'Biaya berjalan', fmtRupiah(r ? r.labaBersih : keluar)]]} aksi="Rincian" />
             <div className="kartu">
               <h2 className="subjudul">Masuk vs keluar</h2>
               {[['Pemasukan', masuk, ''], ['Pengeluaran', keluar, ' gelap']].map(([label, nilai, warna]) => (
