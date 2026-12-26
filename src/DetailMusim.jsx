@@ -87,17 +87,13 @@ export default function DetailMusim() {
   const tahap = namaTahap(musim.tanamanId, hst, musim.hstPanen);
   const hariIni = hariIniISO();
 
-  // Kegiatan yang belum selesai di atas (urut tanggal), yang selesai di bawah
-  const belum = jadwal
-    .filter((j) => !j.selesai)
-    .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
-  const sudah = jadwal
-    .filter((j) => j.selesai)
-    .sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-  const terdekatId = belum.find((j) => j.tanggal >= hariIni)?.id;
+  // Urut HST supaya mudah dibaca dari awal sampai akhir musim
+  const urut = [...jadwal].sort((a, b) => a.hst - b.hst);
+  const terdekatId = urut.find((j) => !j.selesai && j.tanggal >= hariIni)?.id;
 
   function label(j) {
     if (j.selesai) return ['Selesai', 'selesai'];
+    if (panen) return ['Tidak dicatat', '']; // sudah panen, tidak perlu ditagih lagi
     if (j.tanggal < hariIni) return ['Terlambat', 'terlambat'];
     if (j.id === terdekatId) return ['Terdekat', 'terdekat'];
     return ['', ''];
@@ -118,9 +114,9 @@ export default function DetailMusim() {
         <div className="hero-bawah">
           <span className="hero-hst">{hst < 0 ? `${-hst} hari lagi` : `${hst} HST`}</span>
           <span className="hero-panen">
-            Perkiraan panen
+            {panen ? 'Dipanen' : 'Perkiraan panen'}
             <br />
-            {musim.hstPanen} HST · {fmtTanggal(tambahHari(musim.tglTanam, musim.hstPanen))}
+            {panen ? fmtTanggal(panen.tanggal) : `${musim.hstPanen} HST · ${fmtTanggal(tambahHari(musim.tglTanam, musim.hstPanen))}`}
           </span>
         </div>
       </div>
@@ -142,7 +138,7 @@ export default function DetailMusim() {
 
       {tab === 'jadwal' ? (
         <div>
-          {[...belum, ...sudah].map((j) => {
+          {urut.map((j) => {
             const [teks, kelas] = label(j);
             return (
               <button

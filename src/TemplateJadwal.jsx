@@ -99,6 +99,12 @@ export function EditJadwal() {
         <input value={form.nama} onChange={(e) => setForm({ ...form, nama: e.target.value })} />
       </label>
       <div className="kartu">
+        {form.kegiatan.length > 0 && (
+          <div className="baris-isian judul-kolom" aria-hidden="true">
+            <span>Kegiatan</span>
+            <span>HST</span>
+          </div>
+        )}
         {form.kegiatan.map((k, i) => (
           <div className="baris-isian" key={k.id}>
             <input aria-label="Nama kegiatan" value={k.nama} onChange={(e) => ubah(i, 'nama', e.target.value)} />
