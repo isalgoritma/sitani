@@ -1,9 +1,10 @@
 import Panah from './Panah';
+import Cuaca from './Cuaca';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ambilProfil, useOnline } from './profil';
 import { db } from './db';
-import { hitungHST } from './hitung';
+import { hitungHST, tambahHari } from './hitung';
 import { ambilMusim, fmtRupiah, fmtTanggal, hariIniISO, namaTahap, totalJenis } from './util';
 
 export default function Beranda() {
@@ -42,7 +43,7 @@ export default function Beranda() {
         <span className="muted">{fmtTanggal(hariIniISO())}</span>
       </div>
 
-      <div className="kartu antara"><strong>31°C · Cerah berawan</strong><span className="muted">Contoh cuaca</span></div>
+      <Cuaca />
 
       <Link to="/lainnya/sensor" className="kartu kartu-tautan antara">
         <div><strong>Sensor tanah<Panah /></strong><br /><span className="muted">Data contoh, alat belum tersambung</span></div>
@@ -58,16 +59,21 @@ export default function Beranda() {
 
       {utama && (
         <>
-          <Link to={`/musim/${utama.id}`} className="kartu kartu-tautan">
-            <div className="antara"><span className="chip">Musim aktif</span><span className="rincian-teks">Detail<Panah /></span></div>
-            <h2 className="kartu-judul nama-lahan">{utama.namaLahan}</h2>
-            <span className="muted">{utama.namaTanaman}{luas(utama)}</span>
-            <div className="hst">
-              <strong>{umur(utama)}</strong>
+          <Link to={`/musim/${utama.id}`} className="kartu kartu-tautan kartu-musim">
+            <div className="antara">
+              <div>
+                <h2 className="kartu-judul">{utama.namaLahan}</h2>
+                <span className="muted">{utama.namaTanaman}{luas(utama)}</span>
+              </div>
               {hitungHST(utama.tglTanam) >= 0 && (
                 <span className="chip">{namaTahap(utama.tanamanId, hitungHST(utama.tglTanam), utama.hstPanen)}</span>
               )}
             </div>
+            <div className="kolom-musim">
+              <div><span className="muted">Umur tanaman</span><strong>{umur(utama)}</strong></div>
+              <div><span className="muted">Perkiraan panen</span><strong>{fmtTanggal(tambahHari(utama.tglTanam, utama.hstPanen))}</strong></div>
+            </div>
+            <div className="kaki-musim">Lihat detail<Panah /></div>
           </Link>
 
           <Link to={`/musim/${utama.id}`} className="kartu kartu-tautan antara">

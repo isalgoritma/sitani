@@ -67,7 +67,7 @@ npm run dev
 
 ## Keterbatasan
 
-- Data sensor tanah dan cuaca masih **contoh**, belum dari perangkat atau layanan asli.
+- Data sensor tanah masih **contoh** karena alat belum tersambung. Cuaca diambil dari [Open-Meteo](https://open-meteo.com/) sesuai lokasi HP dan butuh internet.
 - Cadangan bukan sinkronisasi dua arah. Jika satu akun dipakai mencatat di dua HP, cadangan yang terakhir menimpa yang lain.
 - Nomor HP tidak diverifikasi dengan OTP.
 - Ukuran cadangan dibatasi 2 MB per akun.

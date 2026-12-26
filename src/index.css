@@ -701,11 +701,6 @@ body { font-size: 14.5px; line-height: 1.5; -webkit-font-smoothing: antialiased;
 .baris-transaksi:last-child { border-bottom: 0; }
 
 /* Kartu hijau tua dengan garis petak sawah */
-.hero, .kartu:has(.hst) { border: 0; border-radius: 22px; color: #fff; background: repeating-radial-gradient(circle at 108% 130%, transparent 0 17px, rgba(255,255,255,0.07) 17px 18px), linear-gradient(135deg, #1b5e20, #17402a 70%); box-shadow: 0 12px 24px -14px rgba(23, 64, 42, 0.7); }
-.kartu:has(.hst) .muted { color: rgba(255,255,255,0.82); }
-.kartu:has(.hst) .hst { color: #fff; }
-.kartu:has(.hst) .chip { background: rgba(255,255,255,0.16); color: #fff; }
-.kartu:has(.hst) .rincian-teks { color: #f2a900; }
 
 /* Tombol dan formulir (teks isian tetap 16px agar iPhone tidak zoom otomatis) */
 .tombol { min-height: 50px; border-radius: 14px; font-size: 14.5px; box-shadow: 0 8px 16px -10px rgba(27, 94, 32, 0.8); }
@@ -733,3 +728,18 @@ label { margin-bottom: 14px; font-weight: 600; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--hijau); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media print { .kartu { box-shadow: none; } }
+
+/* Tampilan datar: tanpa motif, gradasi, dan bayangan tebal */
+.layar { background: var(--latar); }
+.hero, .kartu.kartu-musim { border: 0; border-radius: 16px; color: #fff; background: #1f5c2e; box-shadow: none; }
+.kartu { border: 1px solid #e3e7de; border-radius: 14px; box-shadow: none; }
+.kartu-musim .muted { color: rgba(255, 255, 255, 0.8); }
+.kartu-musim .kartu-judul { margin: 0 0 2px; }
+.kartu-musim .chip { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.kolom-musim { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.2); }
+.kolom-musim strong { display: block; margin-top: 2px; font-size: 20px; }
+.kaki-musim { display: flex; justify-content: flex-end; align-items: center; margin-top: 12px; font-size: 13px; font-weight: 700; }
+.tombol { border-radius: 12px; box-shadow: none; }
+.tombol-kembali, .tab.aktif, .nav-item.tengah .nav-ikon { box-shadow: none; }
+.nav { border-top: 1px solid #e3e7de; border-radius: 0; box-shadow: none; }
+.muted a { color: inherit; }
