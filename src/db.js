@@ -9,9 +9,11 @@ export const bacaId = () => {
     return null;
   }
 };
-export const idAwal = bacaId();
+// Mode contoh: data terpisah, tanpa akun, jadi tidak ikut dicadangkan.
+export const DEMO = localStorage.getItem('sitani-demo') === '1';
+export const idAwal = DEMO ? null : bacaId();
 if (idAwal && !localStorage.getItem('sitani-pemilik-lama')) localStorage.setItem('sitani-pemilik-lama', idAwal);
-export const NAMA_DB = idAwal && localStorage.getItem('sitani-pemilik-lama') !== idAwal ? `sitani-${idAwal}` : 'sitani';
+export const NAMA_DB = DEMO ? 'sitani-demo' : idAwal && localStorage.getItem('sitani-pemilik-lama') !== idAwal ? `sitani-${idAwal}` : 'sitani';
 export const db = new Dexie(NAMA_DB);
 
 // Hanya ID dan kolom pencarian yang ditulis; isian lain tetap tersimpan.

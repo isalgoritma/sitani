@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Kembali from './Kembali';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { ambilProfil, aturSesi } from './profil';
-import { db } from './db';
+import { db, DEMO } from './db';
 import { ringkasPanen } from './hitung';
 import { ambilMusim, fmtKg, fmtRupiah, fmtTanggal } from './util';
 
@@ -32,7 +32,7 @@ export default function Lainnya() {
   return (
     <section>
       <h1 className="judul">Lainnya</h1>
-      <Link to="/akun/profil" className="hero hero-tautan">
+      <Link to={DEMO ? '/beranda' : '/akun/profil'} className="hero hero-tautan">
         <div className="hero-label">Profil</div>
         <h2>{ambilProfil().nama}</h2>
         <div className="hero-sub">Pemilik lahan · {ambilProfil().noHp}</div>
@@ -42,7 +42,7 @@ export default function Lainnya() {
       <Baris ke="/lainnya/template" judul="Template" ket="Jadwal tanaman berdasarkan HST" ikon="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4" />
       <Baris ke="/lainnya/sensor" judul="Sensor" ket="Kelembapan dan status lahan" ikon="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" />
       <Baris ke="/lainnya/sinkronisasi" judul="Sinkronisasi" ket="Status data di perangkat" ikon="M4 10a8 8 0 0 1 14-4l2 2M20 4v4h-4M20 14a8 8 0 0 1-14 4l-2-2M4 20v-4h4" />
-      <button type="button" className="tautan bahaya" onClick={() => document.getElementById('keluar').showModal()}>Keluar</button>
+      {!DEMO && <button type="button" className="tautan bahaya" onClick={() => document.getElementById('keluar').showModal()}>Keluar</button>}
       <dialog id="keluar" className="kartu">
         <h2 className="kartu-judul">Keluar dari akun?</h2>
         <p>Anda bisa masuk kembali dengan nomor HP dan kata sandi.</p>

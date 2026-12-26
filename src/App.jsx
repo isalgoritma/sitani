@@ -27,6 +27,8 @@ import RingkasanPanen from './RingkasanPanen';
 import CatatTransaksi from './CatatTransaksi';
 import Pesan from './Pesan';
 import { sudahMasuk } from './profil';
+import { DEMO } from './db';
+import { keluarContoh } from './contoh';
 
 /* ---------- Ikon navigasi ---------- */
 const garis = {
@@ -110,10 +112,18 @@ function Kerangka() {
 
   const bebas = /^\/(masuk|daftar|lupa|atur-sandi|akun\/kode)/.test(pathname);
   if (!bebas && !sudahMasuk()) return <Navigate to="/masuk" replace />;
+  // Mode contoh tidak punya akun, jadi layar akun ditutup
+  if (DEMO && (bebas || pathname.startsWith('/akun'))) return <Navigate to="/beranda" replace />;
 
   return (
     <div className="layar">
       <main className="isi">
+        {DEMO && (
+          <div className="kartu hijau antara mode-contoh">
+            <span>Mode contoh. Data ini bukan data asli.</span>
+            <button type="button" className="tautan" onClick={keluarContoh}>Keluar</button>
+          </div>
+        )}
         <Outlet />
       </main>
       {tampilNav && <NavigasiBawah />}

@@ -2,7 +2,7 @@ import { infoCadangan, sinkron } from './cadangan';
 import { useEffect, useReducer, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { db } from './db';
+import { db, DEMO } from './db';
 import Kembali from './Kembali';
 import { useOnline } from './profil';
 import { fmtRupiah, fmtTanggal } from './util';
@@ -67,11 +67,11 @@ export function Sinkronisasi() {
     <section>
       <div className="kepala"><Kembali ke="/lainnya" /><h1 className="judul">Sinkronisasi</h1></div>
       <div className="kartu">
-        <h2 className="kartu-judul">{info ? 'Cadangan otomatis aktif' : 'Belum dicadangkan'}</h2>
-        <p className="muted">{info ? `Terakhir dicadangkan: ${new Date(info.waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Data baru tersimpan di HP ini.'}</p>
+        <h2 className="kartu-judul">{DEMO ? 'Mode contoh' : info ? 'Cadangan otomatis aktif' : 'Belum dicadangkan'}</h2>
+        <p className="muted">{DEMO ? 'Data contoh tidak dicadangkan.' : info ? `Terakhir dicadangkan: ${new Date(info.waktu).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Data baru tersimpan di HP ini.'}</p>
         {!online && <p className="muted">Tidak ada internet. Anda tetap bisa mencatat.</p>}
         {pesan && <p>{pesan}</p>}
-        <button type="button" className="tombol" disabled={!online || sibuk} onClick={cadangkan}>{sibuk ? 'Mencadangkan...' : 'Cadangkan sekarang'}</button>
+        <button type="button" className="tombol" disabled={DEMO || !online || sibuk} onClick={cadangkan}>{sibuk ? 'Mencadangkan...' : 'Cadangkan sekarang'}</button>
       </div>
       <h2 className="subjudul">Tersimpan di perangkat</h2>
       {daftar?.length === 0 && <p className="muted">Belum ada transaksi.</p>}

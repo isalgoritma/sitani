@@ -628,7 +628,7 @@ a.tautan.jarak-kiri {
 .hijau, .baris-data strong.hijau { color: var(--hijau); }
 .pilihan.empat { grid-template-columns: repeat(4, 1fr); }
 @media print {
-  .nav, .tombol, .tombol-kembali, .tautan { display: none !important; }
+  .nav, .tombol, .tombol-kembali, .tautan, .mode-contoh { display: none !important; }
   .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 

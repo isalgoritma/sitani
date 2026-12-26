@@ -4,6 +4,7 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { api } from './api';
 import Kembali from './Kembali';
 import { ambilProfil, simpanProfil, useOnline, aturSesi } from './profil';
+import { mulaiContoh } from './contoh';
 
 const HP = { k: 'noHp', l: 'Nomor HP', t: 'tel' };
 const sandi = (k, l) => ({ k, l, t: 'password' });
@@ -112,6 +113,7 @@ function Isian({ jenis }) {
         <button type="submit" className="tombol" disabled={sibuk}>{sibuk ? 'Menghubungkan ke server...' : c.tombol}</button>
         {jenis === 'atur-sandi' && <p className="tengah-teks"><Link to="/lupa" replace className="tautan">Ubah nomor atau kode</Link></p>}
       </form>
+      {jenis === 'masuk' && <button type="button" className="tombol sekunder" onClick={mulaiContoh}>Coba dengan data contoh</button>}
       {jenis === 'masuk' && <p className="tengah-teks">Belum punya akun? <Link to="/daftar" className="tautan">Daftar</Link></p>}
       {jenis === 'daftar' && <p className="tengah-teks">Sudah punya akun? <Link to="/masuk" className="tautan">Masuk</Link></p>}
     </section>
